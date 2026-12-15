@@ -101,6 +101,7 @@ export const GUIDES: Array<{ file: string; title: string }> = [
   { file: 'layout.mdx', title: '10. Layout' },
   { file: 'adopting-tokens.mdx', title: '11. Adopting Tokens' },
   { file: 'oscar.mdx', title: '12. Oscar (a tour)' },
+  { file: 'coss.mdx', title: '13. The coss kit' },
 ];
 
 /**

@@ -128,6 +128,16 @@ The fixtures run against the library **source** (the `ljkui` → `src` alias in 
 - **The read-only dev API** (`/@uight/index.json`, `inventory.json`, `callsites.json`, `config.json`, `health`) is development-only and is what the MCP server reads. `.mcp.json` wires `uight-mcp` against `http://localhost:5173`, so an agent can query the running explorer instead of grepping `examples/`.
 - **Synthesised prop enumerations.** `fixture-support/enumerate.tsx` renders one grid per enumerable prop (`size`, `variant`, `color`, `radius`, `weight`) straight from `props.json` — the same metadata `Playground` reads, with the axis fixed instead of interactive. `gen-fixtures.ts` adds a `Size` / `Variant` / `Color` fixture to any component with a renderable export **only when the module does not already export a fixture of that name**, so hand-authored always wins. A namespace component opts in with `fileMeta.enumerate` naming the export to drive (`Typography.Text`); this is deliberately not inferred from a `.Root` fallback, since most namespace roots render nothing meaningful without composed children.
 
+## The coss kit (`packages/ljkui/src/coss` → `ljkui/coss`)
+
+A second kit beside the original one: [coss ui](https://coss.com/ui) (Base UI + Tailwind 4) with the house customisations, plus shared blocks. Separate API, separate theme (`ljkui/coss.css`), and the root `ljkui` export does not know about it. Usage is in `guides/coss.mdx`.
+
+- **What differs from upstream**, to re-apply when a component is refreshed from `https://coss.com/ui/r/<name>.json`: no focus glow on any field (the `ring-[3px]` classes are removed, and `coss.css` also zeroes the ring), no `ghost` button variant (close buttons and the sidebar trigger are `outline`), no search icon in `CommandInput`, tooltips open with no delay, 2px scrollbars, the transform-based `Skeleton`, and our own `Typography`. Default sizes and the grey selected state are upstream's; leave them.
+- **JSX is the classic runtime**, so every file needs `import * as React from 'react'`, not upstream's `import type`.
+- **No CSS escapes in class names.** `after:content-['\2060']` breaks the bundler, and the built JS doubles the backslash so Tailwind would miss it. Put such a rule in `coss.css`.
+- `coss.css` is copied to the package root unprocessed: the consumer's Tailwind compiles it, and its `@source "./dist/coss"` is what makes Tailwind see the classes.
+- It is **not in the explorer**: uight loads the original library's unlayered reset, which flattens Tailwind utilities.
+
 ## Docs for agents
 
 The package ships everything an LLM needs to use ljkui, so an agent never has to grep the source.

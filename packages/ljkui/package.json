@@ -12,9 +12,18 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./styles.css",
-    "./styles.lite.css": "./styles.lite.css",
-    "./theme.css": "./theme.css",
+    "./styles.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./styles.css"
+    },
+    "./styles.lite.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./styles.lite.css"
+    },
+    "./theme.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./theme.css"
+    },
     "./tailwind": {
       "types": "./dist/tailwind-plugin.d.ts",
       "import": "./dist/tailwind-plugin.js"
@@ -22,6 +31,14 @@
     "./icons": {
       "types": "./dist/icons/index.d.ts",
       "import": "./dist/icons/index.js"
+    },
+    "./coss": {
+      "types": "./dist/coss/index.d.ts",
+      "import": "./dist/coss/index.js"
+    },
+    "./coss.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./coss.css"
     },
     "./props.json": "./dist/props.json",
     "./llms.txt": "./dist/llms.txt",
@@ -37,16 +54,17 @@
     "skills",
     "styles.css",
     "styles.lite.css",
-    "theme.css"
+    "theme.css",
+    "coss.css"
   ],
   "scripts": {
     "build": "bun run generate:props && bun run build:js && bun run build:css && bun run build:meta",
     "build:js": "tsdown --config tsdown.config.mts && bun scripts/fix-namespace-exports.ts",
-    "build:css": "postcss src/styles/index.css -o styles.css && postcss src/styles/theme.css -o theme.css && bun scripts/build-lite-css.ts src/styles/index.css -o styles.lite.css",
+    "build:css": "postcss src/styles/index.css -o styles.css && postcss src/styles/theme.css -o theme.css && bun scripts/build-lite-css.ts src/styles/index.css -o styles.lite.css && cp src/coss/coss.css coss.css",
     "build:meta": "cp src/generated/props.json dist/props.json && bun scripts/gen-token-seeds.ts && bun scripts/gen-llms-txt.ts",
     "dev:css": "postcss src/styles/index.css -o styles.css --watch",
     "dev:theme": "postcss src/styles/theme.css -o theme.css --watch",
-    "health": "bun x publint && bun x @arethetypeswrong/cli --pack . --profile esm-only --exclude-entrypoints styles.css styles.lite.css theme.css llms.txt llms-full.txt",
+    "health": "bun x publint && bun x @arethetypeswrong/cli --pack . --profile esm-only --exclude-entrypoints styles.css styles.lite.css theme.css coss.css llms.txt llms-full.txt",
     "lint": "bun run lint:js && bun run lint:css",
     "lint:js": "bun x oxlint src examples fixture-support",
     "lint:css": "stylelint \"src/**/*.css\"",
@@ -59,7 +77,7 @@
     "check:css-index": "bun scripts/gen-css-index.ts --check",
     "generate:css-index": "bun scripts/gen-css-index.ts",
     "check:tokens": "bun scripts/gen-token-snapshot.ts --check",
-    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist && rm -rf styles.css && rm -rf styles.lite.css && rm -rf theme.css && rm -rf dist-uight",
+    "clean": "rm -rf .turbo && rm -rf node_modules && rm -rf dist && rm -rf styles.css && rm -rf styles.lite.css && rm -rf theme.css && rm -rf coss.css && rm -rf dist-uight",
     "size": "size-limit",
     "prepublishOnly": "bun scripts/check-version.ts && bun run lint && bun run build",
     "release": "npm version prerelease --no-git-tag-version --no-workspaces-update && npm publish --tag latest",
@@ -73,7 +91,9 @@
     "check:skills": "bun scripts/check-skills.ts && bun x @tanstack/intent@latest validate"
   },
   "dependencies": {
-    "@base-ui/react": "^1.6.0",
+    "@base-ui/react": "^1.9.0",
+    "@daypicker/react": "^10.0.2",
+    "@fontsource-variable/inter": "^5.3.2",
     "@internationalized/date": "^3.12.2",
     "@react-aria/calendar": "^3.10.1",
     "@react-aria/datepicker": "^3.17.1",
@@ -82,10 +102,14 @@
     "@react-aria/utils": "^3.34.1",
     "@react-stately/calendar": "^3.10.1",
     "@react-stately/datepicker": "^3.17.1",
+    "class-variance-authority": "^0.7.1",
     "classnames": "^2.5.1",
+    "clsx": "^2.1.1",
     "color-convert": "^3.1.3",
     "credit-card-type": "^10.3.0",
+    "lucide-react": "^1.79.0",
     "react-aria-components": "^1.19.0",
+    "tailwind-merge": "^3.7.1",
     "tslib": "^2.8.1"
   },
   "peerDependencies": {
@@ -122,7 +146,6 @@
     "autoprefixer": "^10.5.4",
     "color-convert": "^3.1.3",
     "emoji-datasource": "^16.0.0",
-    "lucide-react": "^1.26.0",
     "node-vibrant": "^4.0.4",
     "postcss": "^8.5.22",
     "postcss-cli": "^11.0.1",

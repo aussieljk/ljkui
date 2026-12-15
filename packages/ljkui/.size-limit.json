@@ -28,5 +28,15 @@
       "react-dom"
     ],
     "limit": "42 kB"
+  },
+  {
+    "name": "coss — { Button } (guards tree-shaking)",
+    "path": "dist/coss/index.js",
+    "import": "{ Button }",
+    "ignore": [
+      "react",
+      "react-dom"
+    ],
+    "limit": "20 kB"
   }
 ]

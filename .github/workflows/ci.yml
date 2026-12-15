@@ -60,12 +60,12 @@ jobs:
         run: bun run --filter=ljkui check:explorer
       - name: Prebundle list
         run: bun run --filter=ljkui check:prebundle
-      - name: Intent skills
-        run: bun run --filter=ljkui check:skills
       - name: Typecheck
         run: bun run typecheck
       - name: Build
         run: bun run build
+      - name: Intent skills
+        run: bun run --filter=ljkui check:skills
       - name: Install smoke
         run: bun scripts/smoke-install.ts
       - name: Size limit

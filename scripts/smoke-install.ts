@@ -35,7 +35,7 @@ const peers = ['react', 'react-dom', 'tailwindcss'];
 run(['bun', 'add', tarball!, ...peers], { cwd: app });
 
 // Every public entry point, exactly as a consumer would import it.
-const entries = ['ljkui', 'ljkui/tailwind', 'ljkui/icons'];
+const entries = ['ljkui', 'ljkui/tailwind', 'ljkui/icons', 'ljkui/coss'];
 
 /*
  * Import each entry in a child. A *resolution* failure (ERR_MODULE_NOT_FOUND / "Cannot find

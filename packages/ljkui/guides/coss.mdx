@@ -1,0 +1,63 @@
+---
+title: The coss kit
+description: coss ui on Tailwind 4 with the house customisations, at ljkui/coss. Separate from the main ljkui components.
+---
+
+`ljkui/coss` is a second kit: [coss ui](https://coss.com/ui), built on Base UI and Tailwind 4,
+with one shared set of customisations. It does not use `<Theme>` or `ljkui/styles.css`, and its
+names overlap with the main components, so an app uses one kit or the other.
+
+## Set up
+
+It needs Tailwind 4.
+
+```css
+@import 'tailwindcss';
+@import 'ljkui/coss.css';
+```
+
+Put `class="dark"` on `<html>`: the theme is dark.
+
+```tsx
+import { Button, Dialog, DialogPopup, DialogTrigger } from 'ljkui/coss';
+
+<Dialog>
+  <DialogTrigger render={<Button variant="outline" />}>Rename</DialogTrigger>
+  <DialogPopup>…</DialogPopup>
+</Dialog>;
+```
+
+## Change the look
+
+Set the theme variables after the import.
+
+```css
+:root {
+  --radius: 0.25rem;
+  --background: #000;
+  --primary: #fff;
+  --primary-foreground: #000;
+  --font-sans: 'My Font', sans-serif;
+}
+```
+
+The font is SF Pro on Apple devices and Inter everywhere else. Inter comes with the package.
+
+## Move an app that has its own copy
+
+1. Change every `@/components/ui/<name>` import to `ljkui/coss`, and delete the folder.
+2. In the app's stylesheet, replace the tokens, the `@theme` block and the base layer with the import above. Keep only the variables the app changes.
+3. Change `variant="ghost"` to `outline` or `secondary`. There is no ghost button; the typechecker finds each one.
+
+## Blocks
+
+| Export | What it is |
+| --- | --- |
+| `PageHeader`, `Panel`, `Stat`, `StatRow` | Flat page sections divided by lines |
+| `SideFrame`, `SidePart`, `SideRow` | Sidebar layout, a drawer on a phone. Links take `render={<Link href="/" />}` |
+| `DataTable` | A dense table from `columns` and `rows` |
+| `Segmented` | One choice out of a few, as a radio group |
+| `Tip`, `IconButton` | A tooltip on any trigger; an icon button with its label as the tooltip |
+| `ConfirmButton`, `CopyButton` | Asks before it acts; copies a value |
+| `Elapsed` | A running duration |
+| `formatClock`, `formatDay`, `formatDateTime`, `formatDuration`, `formatAgo` | `3:27pm`, `16 Dec`, `16 Dec, 3:27pm`, `15h 27m`, `5m ago` |

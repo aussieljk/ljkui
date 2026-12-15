@@ -79,9 +79,15 @@ merges its props and classes into yours. This replaces `asChild` and is how you 
 `Button` into a link, or a `Section` into a real `<section>`.
 
 ```tsx
-<Button render={<a href="/pricing" />}>Pricing</Button>
-<Typography.Text render={<div />} size="2">Not a span</Typography.Text>
-<Section render={<section />} size="2">…</Section>
+<>
+  <Button render={<a href="/pricing" />}>Pricing</Button>
+  <Typography.Text render={<div />} size="2">
+    Not a span
+  </Typography.Text>
+  <Section render={<section />} size="2">
+    …
+  </Section>
+</>
 ```
 
 Pass the element, not a component reference: `render={<a href="/x" />}`, not
@@ -135,7 +141,9 @@ fixed and always the same neutral scale, in light and dark.
   <Typography.Heading size="4">Title</Typography.Heading>
   <Typography.Text size="2" color="gray">Body text.</Typography.Text>
 </Card>
+```
 
+```tsx
 // Dialog — the trigger wraps your own button
 <Dialog.Root>
   <Dialog.Trigger nativeButton>
@@ -147,7 +155,9 @@ fixed and always the same neutral scale, in light and dark.
     <Dialog.Close render={<Button variant="soft" />}>Done</Dialog.Close>
   </Dialog.Content>
 </Dialog.Root>
+```
 
+```tsx
 // Select
 <Select.Root defaultValue="apple" size="2">
   <Select.Trigger />
@@ -156,7 +166,9 @@ fixed and always the same neutral scale, in light and dark.
     <Select.Item value="orange">Orange</Select.Item>
   </Select.Content>
 </Select.Root>
+```
 
+```tsx
 // Table — note the Root/Table pair
 <Table.Root variant="surface">
   <Table.Table>
@@ -172,7 +184,9 @@ fixed and always the same neutral scale, in light and dark.
     </Table.Body>
   </Table.Table>
 </Table.Root>
+```
 
+```tsx
 // Text input — Root wraps, Control is the <input>
 <Input.Root>
   <Input.Control placeholder="Search…" />

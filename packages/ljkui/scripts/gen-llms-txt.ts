@@ -209,6 +209,7 @@ const rules = [
   '- The library ships no icon set. Import icons from whatever library you like and pass them as children: `<Button><Search /> Search</Button>`. Inside a Button or IconButton they are sized automatically, so an icon that carries no width/height of its own still comes out right.',
   "- The library ships no font. Text inherits the host page's font; `--font-mono` is used for code if you define it.",
   '- ESM only. There is no CommonJS build.',
+  '- `ljkui/coss` is a second, separate kit (coss ui on Tailwind 4). It has its own theme, `ljkui/coss.css`, and its own API: flat parts (`DialogPopup`, not `Dialog.Content`) and named sizes (`size="sm"`). Do not mix the two in one app. See "The coss kit" in llms-full.txt.',
 ];
 
 /* ------------------------------------------------------------------ */

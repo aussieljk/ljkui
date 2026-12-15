@@ -1,4 +1,6 @@
 export default {
+  // The coss half is a Tailwind stylesheet: it styles `data-slot` attributes, not `fui-*` classes.
+  ignoreFiles: ['src/coss/**'],
   rules: {
     // Disallow element type selector. View-transition names (counted as type
     // selectors since stylelint 16) are legitimate custom idents, not elements.
