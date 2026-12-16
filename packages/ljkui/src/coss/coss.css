@@ -299,3 +299,13 @@
     display: none;
   }
 }
+
+/* Safari paints the lines of a collapsed table twice, so a see-through line comes out darker than the page's other lines. */
+[data-slot='table'] {
+  --border: color-mix(in srgb, var(--color-black) 8%, var(--background));
+  --color-border: var(--border);
+}
+
+.dark [data-slot='table'] {
+  --border: color-mix(in srgb, var(--color-white) 6%, var(--background));
+}
