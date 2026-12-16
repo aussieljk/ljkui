@@ -8,11 +8,11 @@
     },
     "ljkui#build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", "styles.css", "styles.lite.css", "theme.css"]
+      "outputs": ["dist/**", "styles.css", "styles.lite.css", "theme.css", "coss.css"]
     },
     "build:css": {
       "dependsOn": ["^build"],
-      "outputs": ["styles.css", "styles.lite.css", "theme.css"]
+      "outputs": ["styles.css", "styles.lite.css", "theme.css", "coss.css"]
     },
     "lint": {
       "outputs": []
