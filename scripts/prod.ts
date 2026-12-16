@@ -1,7 +1,8 @@
 #!/usr/bin/env bun
-// Full production release, from a Mac signed in to npm and Vercel: publish ljkui to npm,
+// Full production release from this laptop: publish ljkui to npm,
 // then deploy the explorer to vercel. Sequential — a failing step aborts the
-// rest.
+// rest. The Release workflow (`ci/workflows.ts`) runs these same two scripts, so
+// this is an escape hatch rather than a second implementation.
 //
 // Usage: bun run prod
 
