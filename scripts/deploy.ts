@@ -13,7 +13,7 @@
  */
 import { existsSync, mkdirSync, copyFileSync, cpSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PKG, fail, run, capture, step } from './lib.ts';
+import { PKG, fail, run, step } from './lib.ts';
 
 const STATIC = join(PKG, 'dist-uight');
 const OUTPUT = join(PKG, '.vercel', 'output');
@@ -49,8 +49,6 @@ if (!existsSync(join(PKG, '.vercel/project.json')))
 
 run(vercel('pull', '--yes', `--environment=${production ? 'production' : 'preview'}`), { cwd: PKG });
 
-// `vercel deploy` prints the deployment URL on stdout and its progress on stderr.
-const out = capture(vercel('deploy', '--prebuilt', ...(production ? ['--prod'] : [])), { cwd: PKG });
-const url = out.split('\n').filter(Boolean).at(-1) ?? fail('vercel printed no deployment URL');
-
-console.log(`\n✓ deployed to ${url}`);
+// Streamed, because what it prints on stdout differs between a terminal and a pipe.
+run(vercel('deploy', '--prebuilt', ...(production ? ['--prod'] : [])), { cwd: PKG });
+console.log(`\n✓ deployed${production ? ' to https://ljkui.com' : ''}`);
