@@ -63,6 +63,7 @@ export * from './blocks/elapsed';
 export * from './blocks/page';
 export * from './blocks/segmented';
 export * from './blocks/side-frame';
+export * from './blocks/system-theme';
 export * from './blocks/tip';
 export * from './lib/time';
 export { cn } from './lib/utils';

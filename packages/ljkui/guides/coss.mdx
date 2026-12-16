@@ -16,7 +16,18 @@ It needs Tailwind 4.
 @import 'ljkui/coss.css';
 ```
 
-Put `class="dark"` on `<html>`: the theme is dark.
+The theme is light, and dark while `<html>` has `class="dark"`. To follow the system, put
+`<SystemTheme />` first in `<body>` and `suppressHydrationWarning` on `<html>`. It sets the class
+before the page paints and when the system changes. For a dark-only app, write the class yourself.
+
+```tsx
+<html lang="en" suppressHydrationWarning>
+  <body>
+    <SystemTheme />
+    {children}
+  </body>
+</html>
+```
 
 ```tsx
 import { Button, Dialog, DialogPopup, DialogTrigger } from 'ljkui/coss';
@@ -34,12 +45,16 @@ Set the theme variables after the import.
 ```css
 :root {
   --radius: 0.25rem;
+  --font-sans: 'My Font', sans-serif;
+}
+.dark {
   --background: #000;
   --primary: #fff;
   --primary-foreground: #000;
-  --font-sans: 'My Font', sans-serif;
 }
 ```
+
+A variable that `.dark` sets has to be changed in `.dark` too.
 
 The font is SF Pro on Apple devices and Inter everywhere else. Inter comes with the package.
 
@@ -60,4 +75,5 @@ The font is SF Pro on Apple devices and Inter everywhere else. Inter comes with 
 | `Tip`, `IconButton` | A tooltip on any trigger; an icon button with its label as the tooltip |
 | `ConfirmButton`, `CopyButton` | Asks before it acts; copies a value |
 | `Elapsed` | A running duration |
+| `SystemTheme` | Follows the system's light or dark mode |
 | `formatClock`, `formatDay`, `formatDateTime`, `formatDuration`, `formatAgo` | `3:27pm`, `16 Dec`, `16 Dec, 3:27pm`, `15h 27m`, `5m ago` |
