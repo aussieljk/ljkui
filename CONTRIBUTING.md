@@ -13,13 +13,13 @@ bun run dev      # regenerates fixtures + serves the explorer on http://localhos
 
 ## Before you open a PR
 
-Run the exact gate CI runs:
+Run the whole gate:
 
 ```sh
 bun run check
 ```
 
-That covers: workflows-in-sync, format, lint, **props coverage**, typecheck, build,
+That covers: format, lint, **props coverage**, typecheck, build,
 **size-limit**, explorer wiring, prebundle drift, explorer build, and package health.
 
 ## Adding a component
@@ -28,7 +28,7 @@ That covers: workflows-in-sync, format, lint, **props coverage**, typecheck, bui
 bun run new:component <kebab-name> [--namespace]
 ```
 
-Then make sure the component has all of the following — the CI gates enforce most of them:
+Then make sure the component has all of the following — `bun run check` enforces most of them:
 
 - [ ] **`<name>.props.ts`** with structured `propDefs` + JSDoc descriptions. `check:props`
       fails otherwise (or add the slug to `PRIMITIVES`/`BACKLOG` in `scripts/check-props.ts`
@@ -48,8 +48,6 @@ Then make sure the component has all of the following — the CI gates enforce m
 
 ## Non-obvious rules (see `CLAUDE.md` → Sharp Edges for the full list)
 
-- **Never hand-edit `.github/workflows/*.yml`** — they're generated from `ci/workflows.ts`
-  (`bun run workflows`); CI fails if they've drifted.
 - **Never edit files under `fixtures/` or `palettes.css`** — both generated. Edit the
   source + rerun the generator.
 - The library ships **no font-family and no remote `@import`** — see the CLAUDE.md note.
@@ -61,5 +59,5 @@ changelog is generated from them (`bun run changelog`).
 
 ## Releasing
 
-Maintainers only: the **Release** workflow (Actions → Release), or `bun run prod` locally.
+Maintainers only: `bun run prod`, from a Mac signed in to npm and Vercel.
 The version stays on `0.0.1-N` forever (see `CLAUDE.md` → Publishing).

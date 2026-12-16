@@ -10,10 +10,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Dev server**: `bun run dev` — regenerates the fixtures and starts Vite; the explorer is at `http://localhost:5173/uight` (it just delegates to `bun run --filter=ljkui dev`). **uight is the only site** — Storybook was removed on 2026-08-04 (see [History](#history)).
 - **Build**: `bun run build --filter=<app>`; **the static explorer** is `bun run build:explorer` (→ `packages/ljkui/dist-uight`).
 - **Lint**: `bun run lint --filter=<app>`
-- **Typecheck**: `bun run typecheck` (turbo for the packages, then root `tsconfig.json` for `scripts/` + `ci/`; TypeScript 7)
-- **Full check**: `bun run check` — everything CI runs (workflows in sync, format, lint, props coverage, typecheck, build, size-limit, explorer build, publint, attw)
-- **Format**: `bun run format` / `bun run format:check` (oxfmt, JS/TS only — oxfmt would otherwise rewrite the generated workflow YAML and the markdown)
-- **Regenerate the workflows**: `bun run workflows` (see [CI/CD](#cicd))
+- **Typecheck**: `bun run typecheck` (turbo for the packages, then root `tsconfig.json` for `scripts/`; TypeScript 7)
+- **Full check**: `bun run check` — the whole gate (format, lint, props coverage, typecheck, build, size-limit, explorer build, publint, attw)
+- **Format**: `bun run format` / `bun run format:check` (oxfmt, JS/TS only — oxfmt would otherwise rewrite the markdown)
 - **Scaffold a component**: `bun run new:component <kebab-name> [--namespace] [--no-docs]` (`--no-docs` skips the usage demo; generates the component files + a docs page in `packages/docs`)
 - **Env problems**: `bun run doctor [--fix]` (stale nested node_modules, bun version)
 
@@ -36,7 +35,7 @@ The library ships no site of its own — it's built (tsdown + postcss) and consu
 
 ## Publishing
 
-The main package publishes to npm as `ljkui` (see `packages/ljkui`). Releases run automatically on every push to master that touches `packages/ljkui/` (the **Release** workflow — see [CI/CD](#cicd)). Actions → Release → Run workflow forces one regardless; `bun run prod` does the same thing from this laptop.
+The main package publishes to npm as `ljkui` (see `packages/ljkui`). Releases run from a Mac that is signed in to npm (`npm login`) and Vercel: `bun run prod` runs the full check, publishes, pushes the version bump and deploys the site. A push to master releases nothing. There are no GitHub Actions and no hosted CI (the workflows were removed on 2026-12-16).
 
 **The version stays on 0.0.1 forever.** Every release is a prerelease of it — `0.0.1-1`, `0.0.1-2`, … — so the patch number never reaches 0.0.2. To release, from `packages/ljkui`:
 
@@ -44,10 +43,10 @@ The main package publishes to npm as `ljkui` (see `packages/ljkui`). Releases ru
 bun run release   # npm version prerelease --no-git-tag-version && npm publish --tag latest
 ```
 
-The pipeline is two root scripts, shared by `bun run prod` and the Release workflow so there is only one implementation:
+`bun run prod` is two root scripts:
 
-- `scripts/release.ts` — refuses a dirty tree, writes `~/.npmrc` from `NPM_TOKEN` when running in CI, runs the package's `release` (bump + publish), refreshes `bun.lock` (**it records the workspace version** — skip this and the next `bun install --frozen-lockfile` fails in CI), commits and pushes.
-- `scripts/deploy.ts` — builds the **static explorer** (`uight build`) on the runner, wraps `dist-uight` in a Build Output API bundle (`.vercel/output/static` + `config.json`), then `vercel pull` / `deploy --prebuilt`. `--prebuilt` skips Vercel's own build entirely, so it serves the files regardless of the project's framework preset. Production with `--prod` or on a master push; otherwise a preview whose URL it comments on the PR.
+- `scripts/release.ts` (`bun run release`) — refuses a dirty tree, a branch other than master, a checkout behind origin, or a Mac signed out of npm; runs `bun run check`; runs the package's `release` (bump + publish); refreshes `bun.lock` (**it records the workspace version** — skip this and the next `bun install --frozen-lockfile` fails), commits and pushes.
+- `scripts/deploy.ts` (`bun run deploy [--prod]`) — builds the **static explorer** (`uight build`), wraps `dist-uight` in a Build Output API bundle (`.vercel/output/static` + `config.json`), then `vercel pull` / `deploy --prebuilt`. `--prebuilt` skips Vercel's own build entirely, so it serves the files regardless of the project's framework preset. It links the Vercel project the first time. Production with `--prod`, otherwise a preview.
 
 `--tag latest` is required: npm refuses to publish a prerelease to the default tag, and without it `latest` would never move, so plain `bun add ljkui` would fail to resolve.
 
@@ -56,49 +55,6 @@ The pipeline is two root scripts, shared by `bun run prod` and the Release workf
 `prepublishOnly` runs `scripts/check-version.ts` (hard-fails on any version that isn't `0.0.1-<n>`), then lint + build.
 
 Never publish a plain `0.0.1`: it outranks every later `0.0.1-N`, and `^0.0.1` ranges don't match prereleases, so consumers would be stuck on that one release. Installing normally (`bun add ljkui`) resolves the `latest` dist-tag and records `^0.0.1-N`, which does pick up subsequent `0.0.1-N` releases.
-
-## CI/CD
-
-**The workflows are written in TypeScript, not YAML.** `ci/workflows.ts` is the source; `bun run workflows` renders it to `.github/workflows/*.yml`, and CI fails if the YAML on disk has drifted (`bun run workflows:check`, the first step of the check job). Never hand-edit a file under `.github/workflows` — it will be overwritten, and the generator deletes any `.yml` there that isn't in the `workflows` map.
-
-- `ci/dsl.ts` — the typed subset of the Actions schema, the step builders, and the YAML renderer (`Bun.YAML.stringify`, no dependency).
-- `ci/workflows.ts` — the two workflows.
-- `ci/generate.ts` — `bun run workflows` / `bun run workflows:check`.
-
-Keep every `run:` a single line: Bun's YAML writer emits multi-line strings as quoted scalars with `\n` escapes instead of `|` blocks. Anything longer belongs in a `scripts/*.ts`, which is the point — the workflows stay a list of named one-liners and the logic is typechecked TypeScript.
-
-**Workflows** — split by *branch*, not by purpose. A master push runs Release only, so the ~20-minute check never runs twice for one commit and production is never deployed twice.
-
-- **CI** — pull requests only. `check` job: workflows-in-sync, format, lint, props coverage, Intent skills, typecheck, build, size-limit, explorer build, package health (publint + attw). Then `deploy`: an explorer preview whose URL is commented on the PR.
-- **Release** — **every push to master**, plus a manual `workflow_dispatch` with a `deploy` input. Runs the same `bun run check`, then `scripts/release.ts`, then `scripts/deploy.ts --prod`. So a merge to master publishes to npm *and* deploys the site, with no button to press.
-
-Three things about that make it behave:
-
-- **A push publishes only when it touched `packages/ljkui/`** (`release.ts --if-changed`, comparing the push's `before` SHA against `HEAD` from the event payload). A root-docs or `ci/`-only commit deploys the site and skips the version bump. `guides/` and `examples/` *do* count — they are compiled into the shipped `llms-full.txt`. When the diff base can't be resolved (first push, force-push, clone too shallow) it fails open and publishes. A manual dispatch always publishes.
-- **The deploy step is `if: !cancelled()`**, not the default `success()`. The explorer is built from source and does not depend on the release landing, so an npm outage must not also hold back the site. The job still fails, so you still get told.
-- **The release commit must not re-trigger the workflow.** `release.ts` pushes with `GITHUB_TOKEN`, whose pushes deliberately do not start further runs — load-bearing now, because that commit edits `packages/ljkui/package.json`, which `--if-changed` counts as a library change. A PAT there would release in a loop forever.
-
-**All jobs run on GitHub-hosted `ubuntu-latest`.** This is also what npm's trusted publishing requires — it only accepts cloud-hosted runners, so an OIDC token minted on a self-hosted runner would be refused by the registry.
-
-**npm auth is trusted publishing (OIDC) — there is no npm token anywhere.** The release job's `id-token: write` mints an OIDC token that npm trades for short-lived, scoped publish rights, and provenance is attached automatically (public repo + public package). It is configured on npmjs.com under the package's Settings → Trusted publisher: org `aussieljk`, repo `ljkui`, workflow `release.yml`, no environment. Consequences worth knowing:
-
-- **Never set `NODE_AUTH_TOKEN` in the release job** — npm would quietly take the legacy token path and skip trusted publishing. `release.ts` hard-fails if it sees one.
-- Needs npm ≥ 11.5.1 and node ≥ 22.14.0, hence `setup-node` with node 24 (which ships npm 11). `release.ts` re-checks and self-upgrades npm as a backstop.
-- The workflow **filename** is part of the trust config. Renaming `release.yml` breaks publishing until npmjs.com is updated to match.
-- `repository.url` in the package must match the GitHub repo exactly, or provenance fails.
-- Local `bun run prod` is unaffected — it publishes with your `npm login` session.
-
-**Secrets** (Settings → Secrets and variables → Actions):
-
-| Secret | Where it comes from |
-| --- | --- |
-| `VERCEL_TOKEN` | <https://vercel.com/account/tokens> |
-| `VERCEL_ORG_ID` | `orgId` in `.vercel/project.json` (gitignored, so it has to be a secret) |
-| `VERCEL_PROJECT_ID` | `projectId` in `.vercel/project.json` |
-
-A PR from a fork has no secrets, so `deploy.ts` skips with a warning instead of failing.
-
-The release commit is pushed with `GITHUB_TOKEN`, whose pushes deliberately do not trigger further workflow runs — so a release does not kick off a second Release run (which, since it edits `packages/ljkui/package.json`, would publish again, forever).
 
 ## uight (`packages/ljkui/vite.config.ts` — the only site)
 
