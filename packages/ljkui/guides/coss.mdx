@@ -70,10 +70,10 @@ The font is SF Pro on Apple devices and Inter everywhere else. Inter comes with 
 | --- | --- |
 | `PageHeader`, `Panel`, `Stat`, `StatRow` | Flat page sections divided by lines |
 | `SideFrame`, `SidePart`, `SideRow` | Sidebar layout, a drawer on a phone. Links take `render={<Link href="/" />}` |
-| `DataTable` | A dense table from `columns` and `rows` |
+| `DataTable` | A dense table from `columns` and `rows`. Takes keyboard focus when it scrolls sideways |
 | `Segmented` | One choice out of a few, as a radio group |
 | `Tip`, `IconButton` | A tooltip on any trigger; an icon button with its label as the tooltip |
-| `ConfirmButton`, `CopyButton` | Asks before it acts; copies a value |
+| `ConfirmButton`, `CopyButton` | Asks before it acts; copies a value, and says so when the browser refuses |
 | `Elapsed` | A running duration |
 | `SystemTheme` | Follows the system's light or dark mode |
 | `formatClock`, `formatDay`, `formatDateTime`, `formatDuration`, `formatAgo` | `3:27pm`, `16 Dec`, `16 Dec, 3:27pm`, `15h 27m`, `5m ago` |

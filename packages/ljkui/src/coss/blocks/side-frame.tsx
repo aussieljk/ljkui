@@ -36,15 +36,15 @@ export function SideFrame({
 }: SideFrameProps): React.ReactElement {
   const [open, setOpen] = React.useState(false);
   const sidebar = (
-    <div className="flex h-full min-h-0 flex-col overflow-y-auto">
+    <div
+      className="flex h-full min-h-0 flex-col overflow-y-auto"
+      // Any link closes the drawer, also one to the page that is already open.
+      onClick={(event) => {
+        if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
+      }}
+    >
       {brand ? <div className="flex h-12 shrink-0 items-center px-3">{brand}</div> : null}
-      <nav
-        aria-label={label}
-        className="flex flex-col"
-        onClick={(event) => {
-          if (event.target instanceof Element && event.target.closest('a')) setOpen(false);
-        }}
-      >
+      <nav aria-label={label} className="flex flex-col">
         {nav}
       </nav>
       {footer ? <div className="mt-auto border-border border-t p-1">{footer}</div> : null}

@@ -8,38 +8,42 @@ export interface CopyButtonProps extends Omit<ButtonProps, 'children' | 'onClick
   value: string;
   label?: string;
   copiedLabel?: string;
+  /** Shows when the browser refuses the clipboard. */
+  failedLabel?: string;
 }
 
-/** Copies `value`, and says so for a moment. */
+/** Copies `value`, and says for a moment whether it worked. */
 export function CopyButton({
   value,
   label = 'Copy',
   copiedLabel = 'Copied',
+  failedLabel = 'Not copied',
   variant = 'outline',
   ...props
 }: CopyButtonProps): React.ReactElement {
-  const [copied, setCopied] = React.useState(false);
+  const [result, setResult] = React.useState<'copied' | 'failed' | null>(null);
 
   React.useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 1400);
+    if (!result) return;
+    const timer = setTimeout(() => setResult(null), result === 'copied' ? 1400 : 3000);
     return () => clearTimeout(timer);
-  }, [copied]);
+  }, [result]);
 
   return (
     <Button
+      aria-live="polite"
       onClick={async () => {
         try {
           await navigator.clipboard.writeText(value);
-          setCopied(true);
+          setResult('copied');
         } catch {
-          // The browser refused the clipboard, so the label stays as it is.
+          setResult('failed');
         }
       }}
       variant={variant}
       {...props}
     >
-      {copied ? copiedLabel : label}
+      {result === 'copied' ? copiedLabel : result === 'failed' ? failedLabel : label}
     </Button>
   );
 }

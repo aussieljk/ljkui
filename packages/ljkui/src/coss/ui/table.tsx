@@ -12,8 +12,29 @@ export type TableProps = React.ComponentProps<'table'> & {
   render?: useRender.ComponentProps<'div'>['render'];
 };
 
+/** Whether the element is wider inside than outside. Follows both sizes. */
+function useScrollsSideways(ref: React.RefObject<HTMLElement | null>): boolean {
+  const [scrolls, setScrolls] = React.useState(false);
+  React.useEffect(() => {
+    const element = ref.current;
+    if (!element || typeof ResizeObserver === 'undefined') return;
+    // One pixel of room: the two widths are rounded on their own.
+    const observer = new ResizeObserver(() => setScrolls(element.scrollWidth > element.clientWidth + 1));
+    observer.observe(element);
+    for (const child of element.children) observer.observe(child);
+    return () => observer.disconnect();
+  }, [ref]);
+  return scrolls;
+}
+
+/** A table that is too wide scrolls sideways, and then takes focus so the arrow keys can scroll it. */
 export function Table({ className, variant = 'default', render, ...props }: TableProps): React.ReactElement {
+  const container = React.useRef<HTMLDivElement>(null);
+  const scrolls = useScrollsSideways(container);
+  const named = Boolean(props['aria-label'] || props['aria-labelledby']);
   const defaultProps = {
+    'aria-label': scrolls ? props['aria-label'] : undefined,
+    'aria-labelledby': scrolls ? props['aria-labelledby'] : undefined,
     children: (
       <table
         className={cn(
@@ -24,14 +45,18 @@ export function Table({ className, variant = 'default', render, ...props }: Tabl
         {...props}
       />
     ),
-    className: 'relative w-full overflow-x-auto',
+    className:
+      'relative w-full overflow-x-auto outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 focus-visible:ring-offset-background',
     'data-slot': 'table-container',
     'data-variant': variant,
+    role: scrolls && named ? 'region' : undefined,
+    tabIndex: scrolls ? 0 : undefined,
   };
 
   return useRender({
     defaultTagName: 'div',
     props: mergeProps<'div'>(defaultProps, {}),
+    ref: container,
     render,
   });
 }
